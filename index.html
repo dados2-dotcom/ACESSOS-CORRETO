@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Operacional</title>
+    <style>
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            height: 100%; 
+            overflow: hidden; 
+            background-color: #000; 
+            font-family: Arial, sans-serif;
+            color: #fff;
+        }
+        
+        /* Tela de Login */
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            background-color: #111;
+        }
+        .login-box {
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            text-align: center;
+            width: 280px;
+        }
+        .login-box h2 {
+            margin-top: 0;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            background: #2b2b2b;
+            color: #fff;
+            box-sizing: border-box;
+        }
+        .login-box button {
+            width: 100%;
+            padding: 10px;
+            background: #0078d4;
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .login-box button:hover {
+            background: #005a9e;
+        }
+        #errorMsg {
+            color: #ff4d4d;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Iframe oculto inicialmente */
+        iframe { 
+            width: 100%; 
+            height: 100%; 
+            border: none; 
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2>Acesso Restrito</h2>
+            <input type="password" id="passwordInput" placeholder="Digite a senha" onkeypress="verificarEnter(event)">
+            <button onclick="verificarSenha()">Entrar</button>
+            <div id="errorMsg">Senha incorreta.</div>
+        </div>
+    </div>
+
+    <iframe id="pbiFrame"></iframe>
+
+    <script>
+        // DEFINA SUA SENHA AQUI
+        const SENHA_CORRETA = "2026"; 
+        const URL_POWERBI = "https://app.powerbi.com/view?r=eyJrIjoiNjQyZWVlY2MtNTA5OC00MGViLWIzNGQtNWVjODFmMmRlMzQzIiwidCI6IjE2OWIzYjJhLWI5ODQtNDgyMS1iMDFjLTk3OTMyNDc2MGE1MCJ9";
+
+        function verificarSenha() {
+            const senhaDigitada = document.getElementById('passwordInput').value;
+            
+            if (senhaDigitada === SENHA_CORRETA) {
+                document.getElementById('loginScreen').style.display = 'none';
+                const iframe = document.getElementById('pbiFrame');
+                iframe.style.display = 'block';
+                iframe.src = URL_POWERBI;
+                iniciarAtualizacao();
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        // Permite confirmar apertando a tecla Enter
+        function verificarEnter(event) {
+            if (event.key === "Enter") {
+                verificarSenha();
+            }
+        }
+
+        function iniciarAtualizacao() {
+            // Atualiza a cada 15 segundos (15000 ms) com quebra de cache
+            setInterval(function() {
+                const iframe = document.getElementById('pbiFrame');
+                const urlBase = iframe.src.split('&t=')[0];
+                iframe.src = urlBase + '&t=' + new Date().getTime();
+            }, 15000);
+        }
+    </script>
+
+</body>
+</html>
