@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,6 +23,7 @@
         }
 
         /* LOGIN */
+
         #loginScreen {
             display: flex;
             flex-direction: column;
@@ -75,13 +77,15 @@
         }
 
         /* PORTAL */
+
         #dashboardScreen {
             display: none;
             height: 100%;
             flex-direction: column;
         }
 
-        /* MENU DAS ABAS */
+        /* MENU */
+
         .menu {
             display: flex;
             align-items: center;
@@ -91,6 +95,7 @@
             border-bottom: 2px solid #ff6300;
             padding: 0 15px;
             gap: 8px;
+            z-index: 10;
         }
 
         .tab {
@@ -116,30 +121,42 @@
         }
 
         /* POWER BI */
+
         .dashboard-container {
             flex: 1;
             width: 100%;
             min-height: 0;
+            position: relative;
         }
 
         iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
             border: none;
-            display: none;
+            visibility: hidden;
+            pointer-events: none;
         }
 
         iframe.active {
-            display: block;
+            visibility: visible;
+            pointer-events: auto;
+            z-index: 2;
         }
+
     </style>
 </head>
 
 <body>
 
     <!-- LOGIN -->
+
     <div id="loginScreen">
+
         <div class="login-box">
+
             <h2>Acesso Restrito</h2>
 
             <input
@@ -149,13 +166,21 @@
                 onkeypress="verificarEnter(event)"
             >
 
-            <button onclick="verificarSenha()">Entrar</button>
+            <button onclick="verificarSenha()">
+                Entrar
+            </button>
 
-            <div id="errorMsg">Senha incorreta.</div>
+            <div id="errorMsg">
+                Senha incorreta.
+            </div>
+
         </div>
+
     </div>
 
-    <!-- PORTAL DE DASHBOARDS -->
+
+    <!-- PORTAL -->
+
     <div id="dashboardScreen">
 
         <div class="menu">
@@ -174,20 +199,31 @@
 
         </div>
 
+
+        <!-- TODOS OS RELATÓRIOS -->
+
         <div class="dashboard-container">
 
             <iframe id="pbiFrame0"></iframe>
+
             <iframe id="pbiFrame1"></iframe>
+
             <iframe id="pbiFrame2"></iframe>
 
         </div>
 
     </div>
 
+
     <script>
 
+        // =====================================
         // CONFIGURAÇÕES
+        // =====================================
+
         const SENHA_CORRETA = "2026";
+
+        const INTERVALO_REFRESH = 1200000; // 20 MINUTOS
 
         const URLS_POWERBI = [
 
@@ -202,10 +238,20 @@
 
         ];
 
+
+        // =====================================
+        // VARIÁVEIS
+        // =====================================
+
         let abaAtual = 0;
+
         let atualizacaoIniciada = false;
 
-        // VERIFICAR SENHA
+
+        // =====================================
+        // LOGIN
+        // =====================================
+
         function verificarSenha() {
 
             const senha = document.getElementById("passwordInput").value;
@@ -216,10 +262,13 @@
 
                 document.getElementById("dashboardScreen").style.display = "flex";
 
-                // ATIVA A PRIMEIRA ABA
+                // CARREGA OS TRÊS RELATÓRIOS
+                carregarTodosDashboards();
+
+                // MANTÉM A PRIMEIRA ABA SELECIONADA
                 trocarAba(0);
 
-                // INICIA ATUALIZAÇÃO AUTOMÁTICA
+                // INICIA REFRESH
                 iniciarAtualizacao();
 
             } else {
@@ -230,7 +279,7 @@
 
         }
 
-        // ENTRAR COM ENTER
+
         function verificarEnter(event) {
 
             if (event.key === "Enter") {
@@ -239,26 +288,39 @@
 
         }
 
-        // CARREGAR DASHBOARD
-        function carregarDashboard(indice) {
 
-            const iframe = document.getElementById("pbiFrame" + indice);
+        // =====================================
+        // CARREGAR TODOS OS DASHBOARDS
+        // =====================================
 
-            if (!iframe.getAttribute("src")) {
+        function carregarTodosDashboards() {
 
-                iframe.src = URLS_POWERBI[indice];
+            URLS_POWERBI.forEach((url, indice) => {
 
-            }
+                const iframe = document.getElementById("pbiFrame" + indice);
+
+                if (!iframe.getAttribute("src")) {
+
+                    iframe.src = url;
+
+                }
+
+            });
 
         }
 
+
+        // =====================================
         // TROCAR ABA
+        // =====================================
+
         function trocarAba(indice) {
 
             if (indice < 0 || indice >= URLS_POWERBI.length) {
                 return;
             }
 
+            // GUARDA A ABA SELECIONADA
             abaAtual = indice;
 
             // ATUALIZA BOTÕES
@@ -268,19 +330,20 @@
 
             });
 
-            // ATUALIZA IFRAME
+            // MOSTRA SOMENTE A ABA SELECIONADA
             document.querySelectorAll(".dashboard-container iframe").forEach((frame, i) => {
 
                 frame.classList.toggle("active", i === indice);
 
             });
 
-            // CARREGA O RELATÓRIO SE AINDA NÃO FOI CARREGADO
-            carregarDashboard(indice);
-
         }
 
-        // ATUALIZAÇÃO AUTOMÁTICA
+
+        // =====================================
+        // REFRESH DOS TRÊS RELATÓRIOS
+        // =====================================
+
         function iniciarAtualizacao() {
 
             if (atualizacaoIniciada) {
@@ -291,16 +354,38 @@
 
             setInterval(function() {
 
-                const iframe = document.getElementById("pbiFrame" + abaAtual);
+                // GUARDA A ABA QUE ESTÁ SENDO VISUALIZADA
+                const abaSelecionada = abaAtual;
 
-                if (iframe && iframe.getAttribute("src")) {
+                // RECARREGA OS TRÊS RELATÓRIOS
+                URLS_POWERBI.forEach((url, indice) => {
 
-                    iframe.src = URLS_POWERBI[abaAtual] +
-                        "&t=" + new Date().getTime();
+                    const iframe = document.getElementById("pbiFrame" + indice);
 
-                }
+                    if (iframe && iframe.getAttribute("src")) {
 
-            }, 1200000);
+                        iframe.src = url + "&t=" + new Date().getTime();
+
+                    }
+
+                });
+
+                // RESTAURA A ABA SELECIONADA
+                abaAtual = abaSelecionada;
+
+                document.querySelectorAll(".tab").forEach((tab, i) => {
+
+                    tab.classList.toggle("active", i === abaSelecionada);
+
+                });
+
+                document.querySelectorAll(".dashboard-container iframe").forEach((frame, i) => {
+
+                    frame.classList.toggle("active", i === abaSelecionada);
+
+                });
+
+            }, INTERVALO_REFRESH);
 
         }
 
