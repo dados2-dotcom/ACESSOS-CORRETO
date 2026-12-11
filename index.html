@@ -159,6 +159,7 @@
     <div id="dashboardScreen">
 
         <div class="menu">
+
             <button class="tab active" onclick="trocarAba(0)">
                 Performance
             </button>
@@ -170,6 +171,7 @@
             <button class="tab" onclick="trocarAba(2)">
                 Vencimentos
             </button>
+
         </div>
 
         <div class="dashboard-container">
@@ -179,6 +181,7 @@
             <iframe id="pbiFrame2"></iframe>
 
         </div>
+
     </div>
 
     <script>
@@ -187,15 +190,22 @@
         const SENHA_CORRETA = "2026";
 
         const URLS_POWERBI = [
+
+            // PERFORMANCE
             "https://app.powerbi.com/view?r=eyJrIjoiNjQyZWVlY2MtNTA5OC00MGViLWIzNGQtNWVjODFmMmRlMzQzIiwidCI6IjE2OWIzYjJhLWI5ODQtNDgyMS1iMDFjLTk3OTMyNDc2MGE1MCJ9",
 
+            // PONTO
             "https://app.powerbi.com/view?r=eyJrIjoiNGVkYWMzNzAtMWQ5Ni00OGY0LTgxMTEtNjY2NzBmYjkzNTYxIiwidCI6IjE2OWIzYjJhLWI5ODQtNDgyMS1iMDFjLTk3OTMyNDc2MGE1MCJ9",
 
+            // VENCIMENTOS
             "https://app.powerbi.com/view?r=eyJrIjoiNzgxNDk2YzQtMzJlZi00ZTg0LTgxYWYtODgzNTZlYmVjMWYyIiwidCI6IjE2OWIzYjJhLWI5ODQtNDgyMS1iMDFjLTk3OTMyNDc2MGE1MCJ9"
+
         ];
 
         let abaAtual = 0;
+        let atualizacaoIniciada = false;
 
+        // VERIFICAR SENHA
         function verificarSenha() {
 
             const senha = document.getElementById("passwordInput").value;
@@ -206,8 +216,10 @@
 
                 document.getElementById("dashboardScreen").style.display = "flex";
 
-                carregarDashboard(0);
+                // ATIVA A PRIMEIRA ABA
+                trocarAba(0);
 
+                // INICIA ATUALIZAÇÃO AUTOMÁTICA
                 iniciarAtualizacao();
 
             } else {
@@ -215,12 +227,16 @@
                 document.getElementById("errorMsg").style.display = "block";
 
             }
+
         }
 
+        // ENTRAR COM ENTER
         function verificarEnter(event) {
+
             if (event.key === "Enter") {
                 verificarSenha();
             }
+
         }
 
         // CARREGAR DASHBOARD
@@ -228,43 +244,64 @@
 
             const iframe = document.getElementById("pbiFrame" + indice);
 
-            if (!iframe.src) {
+            if (!iframe.getAttribute("src")) {
+
                 iframe.src = URLS_POWERBI[indice];
+
             }
+
         }
 
         // TROCAR ABA
         function trocarAba(indice) {
 
+            if (indice < 0 || indice >= URLS_POWERBI.length) {
+                return;
+            }
+
             abaAtual = indice;
 
+            // ATUALIZA BOTÕES
             document.querySelectorAll(".tab").forEach((tab, i) => {
+
                 tab.classList.toggle("active", i === indice);
+
             });
 
-            document.querySelectorAll("iframe").forEach((frame, i) => {
+            // ATUALIZA IFRAME
+            document.querySelectorAll(".dashboard-container iframe").forEach((frame, i) => {
+
                 frame.classList.toggle("active", i === indice);
+
             });
 
+            // CARREGA O RELATÓRIO SE AINDA NÃO FOI CARREGADO
             carregarDashboard(indice);
+
         }
 
         // ATUALIZAÇÃO AUTOMÁTICA
         function iniciarAtualizacao() {
 
+            if (atualizacaoIniciada) {
+                return;
+            }
+
+            atualizacaoIniciada = true;
+
             setInterval(function() {
 
                 const iframe = document.getElementById("pbiFrame" + abaAtual);
 
-                if (iframe.src) {
+                if (iframe && iframe.getAttribute("src")) {
 
-                    const urlBase = iframe.src.split("&t=")[0];
-
-                    iframe.src = urlBase + "&t=" + new Date().getTime();
+                    iframe.src = URLS_POWERBI[abaAtual] +
+                        "&t=" + new Date().getTime();
 
                 }
 
             }, 1200000);
+
         }
 
     </script>
